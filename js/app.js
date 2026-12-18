@@ -461,7 +461,7 @@
   function renderSettings() {
     try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; }
     $("set-info").innerHTML =
-      "<b>Versão:</b> 1.3.11<br>" +
+      "<b>Versão:</b> 1.3.12<br>" +
       "<b>Lista de apps no HA:</b> " + reportStatus + "<br>" +
       "<b>Apps encontrados na TV:</b> " + (IS_TV ? installed.length : "prévia no navegador") + "<br>" +
       "<b>Clima:</b> " + (CFG.city || "-") + " (Open-Meteo)<br>" +
