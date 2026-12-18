@@ -395,6 +395,18 @@
   }
   var reportId = -1, reportCount = 0;
 
+  /* Comandos vindos do HA pelo input_text.aurora_comando, no formato "abrir:<ID Tizen>:<carimbo>".
+     O Aurora abre o app com tizen.application.launch (funciona também com o Aurora em segundo plano). */
+  function runHaCommand(v) {
+    var m = /^abrir:([^:]+)/.exec(String(v || ""));
+    if (!m || !IS_TV) return;
+    var id = m[1], app = null;
+    for (var i = 0; i < allApps.length; i++) if (allApps[i].id === id) app = allApps[i];
+    try { tizen.application.launch(id, function () {}, function (e) { toast("Não consegui abrir " + id + ": " + (e && e.message)); }); }
+    catch (e) { toast("Não consegui abrir " + id); }
+    if (app) toast("Abrindo " + app.name + "…");
+  }
+
   var haRetry = 5000;
   function haConnect() {
     if (!HA_ON) return;
@@ -424,6 +436,7 @@
           toast("Home Assistant: " + d.error.message);
         } else if (d.type === "event" && d.event && d.event.data && d.event.data.new_state) {
           var ns = d.event.data.new_state;
+          if (ns.entity_id === (CFG.haCmdEntity || "input_text.aurora_comando")) { runHaCommand(ns.state); return; }
           if (ns.entity_id === CFG.haTvEntity) { haStates[ns.entity_id] = ns; if (page === "entradas") renderSources(); }
           if (CFG.haEntities.some(function (e) { return e.entity === ns.entity_id; })) { haStates[ns.entity_id] = ns; renderHA(); }
           if (ns.entity_id === CFG.cinemaClimate || (CFG.cinemaLights || []).some(function (l) { return l.entity === ns.entity_id; })) { haStates[ns.entity_id] = ns; renderCinema(); }
@@ -448,7 +461,7 @@
   function renderSettings() {
     try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; }
     $("set-info").innerHTML =
-      "<b>Versão:</b> 1.3.10<br>" +
+      "<b>Versão:</b> 1.3.11<br>" +
       "<b>Lista de apps no HA:</b> " + reportStatus + "<br>" +
       "<b>Apps encontrados na TV:</b> " + (IS_TV ? installed.length : "prévia no navegador") + "<br>" +
       "<b>Clima:</b> " + (CFG.city || "-") + " (Open-Meteo)<br>" +
