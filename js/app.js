@@ -380,9 +380,13 @@
   /* Publica no HA (notificação "Aurora Home - apps da TV") o nome e o ID Tizen de cada app,
      para os scripts do HA abrirem os apps. Uma vez por sessão, quando apps e HA estão prontos. */
   var appsLoaded = false, appsReported = false;
+  var reportStatus = "ainda não tentou";
   function reportApps() {
-    if (appsReported || !appsLoaded || !IS_TV || !(ws && ws.readyState === 1 && ws.__ok)) return;
-    appsReported = true;
+    if (appsReported) return;
+    if (!IS_TV) { reportStatus = "não é TV (prévia)"; return; }
+    if (!appsLoaded) { reportStatus = "esperando a lista de apps da TV"; return; }
+    if (!(ws && ws.readyState === 1 && ws.__ok)) { reportStatus = "esperando conectar ao HA"; return; }
+    appsReported = true; reportStatus = "enviando…";
     var list = allApps.slice().sort(function (x, y) { return x.name.localeCompare(y.name); });
     var msg = list.map(function (a) { return "- " + a.name + " — `" + a.id + "`"; }).join("\n");
     reportId = msgId; reportCount = list.length;
@@ -402,6 +406,8 @@
         var d = JSON.parse(m.data);
         if (d.type === "result" && d.id === reportId) {
           reportId = -1;
+          reportStatus = d.success ? "enviada (" + reportCount + " apps)" : "falhou: " + (d.error && d.error.message);
+          if (!d.success) appsReported = false;
           toast(d.success ? "Lista de " + reportCount + " apps enviada ao Home Assistant" : "Falhou enviar apps ao HA: " + (d.error && d.error.message));
           return;
         }
@@ -410,7 +416,7 @@
           haRetry = 5000; ws.__ok = true; setHaStatus("");
           send({ type: "get_states" });
           send({ type: "subscribe_events", event_type: "state_changed" });
-          try { reportApps(); } catch (e) { toast("Erro ao listar apps: " + e.message); }
+          try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; toast("Erro ao listar apps: " + e.message); }
         } else if (d.type === "auth_invalid") { haAccess = ""; if (CFG.haToken) setHaStatus("erro: token inválido"); ws.close(); }
         else if (d.type === "result" && Array.isArray(d.result)) {
           d.result.forEach(function (s) { haStates[s.entity_id] = s; }); renderHA(); renderCinema();
@@ -440,8 +446,10 @@
     setFocus(first || document.querySelector('.nav[data-page="' + p + '"]'));
   }
   function renderSettings() {
+    try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; }
     $("set-info").innerHTML =
-      "<b>Versão:</b> 1.3.7<br>" +
+      "<b>Versão:</b> 1.3.10<br>" +
+      "<b>Lista de apps no HA:</b> " + reportStatus + "<br>" +
       "<b>Apps encontrados na TV:</b> " + (IS_TV ? installed.length : "prévia no navegador") + "<br>" +
       "<b>Clima:</b> " + (CFG.city || "-") + " (Open-Meteo)<br>" +
       "<b>Home Assistant:</b> " + (HA_ON ? (ws && ws.readyState === 1 ? "conectado (" + HA_BASE + ")" : (haStatus || "conectando…")) : "não configurado") + "<br>" +
