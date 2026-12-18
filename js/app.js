@@ -377,6 +377,20 @@
 
   function send(o) { if (ws && ws.readyState === 1) { o.id = msgId++; ws.send(JSON.stringify(o)); } else toast("Home Assistant desconectado"); }
 
+  /* Publica no HA (notificação "Aurora Home - apps da TV") o nome e o ID Tizen de cada app,
+     para os scripts do HA abrirem os apps. Uma vez por sessão, quando apps e HA estão prontos. */
+  var appsLoaded = false, appsReported = false;
+  function reportApps() {
+    if (appsReported || !appsLoaded || !IS_TV || !(ws && ws.readyState === 1 && ws.__ok)) return;
+    appsReported = true;
+    var list = allApps.slice().sort(function (x, y) { return x.name.localeCompare(y.name); });
+    var msg = list.map(function (a) { return "- " + a.name + " — `" + a.id + "`"; }).join("\n");
+    reportId = msgId; reportCount = list.length;
+    send({ type: "call_service", domain: "script", service: "aurora_registrar_apps",
+      service_data: { lista: msg, total: list.length } });
+  }
+  var reportId = -1, reportCount = 0;
+
   var haRetry = 5000;
   function haConnect() {
     if (!HA_ON) return;
@@ -386,11 +400,17 @@
       try { ws = new WebSocket(url); } catch (e) { setHaStatus("erro: websocket"); return; }
       ws.onmessage = function (m) {
         var d = JSON.parse(m.data);
+        if (d.type === "result" && d.id === reportId) {
+          reportId = -1;
+          toast(d.success ? "Lista de " + reportCount + " apps enviada ao Home Assistant" : "Falhou enviar apps ao HA: " + (d.error && d.error.message));
+          return;
+        }
         if (d.type === "auth_required") ws.send(JSON.stringify({ type: "auth", access_token: haAccess }));
         else if (d.type === "auth_ok") {
           haRetry = 5000; ws.__ok = true; setHaStatus("");
           send({ type: "get_states" });
           send({ type: "subscribe_events", event_type: "state_changed" });
+          try { reportApps(); } catch (e) { toast("Erro ao listar apps: " + e.message); }
         } else if (d.type === "auth_invalid") { haAccess = ""; if (CFG.haToken) setHaStatus("erro: token inválido"); ws.close(); }
         else if (d.type === "result" && Array.isArray(d.result)) {
           d.result.forEach(function (s) { haStates[s.entity_id] = s; }); renderHA(); renderCinema();
@@ -499,6 +519,7 @@
 
   /* ---------- Início ---------- */
   loadApps(function () {
+    appsLoaded = true;
     renderAppsRow(); renderAllApps(); renderGames(); renderHA(); haConnect();
     setFocus($("apps-row").querySelector(".f") || navBtns[0]);
   });
