@@ -1,13 +1,13 @@
-// Configuração do Aurora Home — edite antes de empacotar.
+// Configura\u00e7\u00e3o do Aurora Home \u2014 edite antes de empacotar.
 window.AURORA_CONFIG = {
-  // Clima (Open-Meteo, sem chave). Padrão: São Paulo.
-  city: "São Paulo",
+  // Clima (Open-Meteo, sem chave). Padr\u00e3o: S\u00e3o Paulo.
+  city: "S\u00e3o Paulo",
   lat: -23.55,
   lon: -46.63,
 
-  // Home Assistant. Login automático pelo usuário "TV Sala" via trusted_networks
-  // (liberado só para o IP da TV no configuration.yaml do HA). Nenhum token aqui:
-  // este repositório é público.
+  // Home Assistant. Login autom\u00e1tico pelo usu\u00e1rio "TV Sala" via trusted_networks
+  // (liberado s\u00f3 para o IP da TV no configuration.yaml do HA). Nenhum token aqui:
+  // este reposit\u00f3rio \u00e9 p\u00fablico.
   haUrl: "http://192.168.15.91",
   haAuth: "trusted",
   haUser: "TV Sala",
@@ -15,9 +15,9 @@ window.AURORA_CONFIG = {
 
   // TV no Home Assistant (SmartThings) e entradas da tela "Entradas".
   haTvEntity: "media_player.samsung_tv",
-  // Botão "Fonte" do controle no Home Assistant: o cartão Entradas abre o menu nativo da Samsung.
+  // Bot\u00e3o "Fonte" do controle no Home Assistant: o cart\u00e3o Entradas abre o menu nativo da Samsung.
   haSourceButton: "button.samsung_tv_source",
-  // Script do HA que espera 2 s (o launcher se esconder) e aperta o botão Fonte.
+  // Script do HA que espera 2 s (o launcher se esconder) e aperta o bot\u00e3o Fonte.
   haSourceScript: "script.aurora_abrir_entradas",
   // Modo cinema (quadro grande da tela inicial): scripts criados no Home Assistant.
   cinemaOn: "script.aurora_modo_cinema",
@@ -35,7 +35,7 @@ window.AURORA_CONFIG = {
     { label: "HDMI 4", source: "hdmi_4" }
   ],
 
-  // Cartões da linha "Casa".
+  // Cart\u00f5es da linha "Casa".
   haEntities: [
     { entity: "light.sala_de_tv_sala_de_jantar_switch_2", label: "Luz da sala de jantar" },
     { entity: "light.ekaza_mini_modulo_embutido_zigbee_2ch_3_switch_1", label: "Luz da sala de TV" },
@@ -44,19 +44,19 @@ window.AURORA_CONFIG = {
     { entity: "switch.tomada_abajur", label: "Abajur" }
   ],
 
-  // Apps usados pelos botões do menu lateral (não aparecem na linha de apps).
+  // Apps usados pelos bot\u00f5es do menu lateral (n\u00e3o aparecem na linha de apps).
   menuApps: [
     { name: "Spotify", match: ["spotify"], id: "3201606009684" },
     { name: "Gaming Hub", match: ["gaming hub", "game hub", "jogos", "gaming"], id: "" },
     { name: "Claro TV+", match: ["claro tv", "claro"], id: "" }
   ],
 
-  // Jogos que devem aparecer na tela Jogos mesmo que a TV não os marque como jogo
-  // (parte do nome, em minúsculas). Ex.: ["asphalt", "sonic"]
+  // Jogos que devem aparecer na tela Jogos mesmo que a TV n\u00e3o os marque como jogo
+  // (parte do nome, em min\u00fasculas). Ex.: ["asphalt", "sonic"]
   games: [],
 
   // Apps da linha "Seus aplicativos". "match" procura pelo nome do app instalado;
-  // "id" é o ID Tizen usado se a busca por nome falhar.
+  // "id" \u00e9 o ID Tizen usado se a busca por nome falhar.
   apps: [
     { name: "IBO Player",   match: ["ibo player", "ibo"],     id: "",              c1: "#1e88e5", c2: "#0b2a55" },
     { name: "Claro TV+",    match: ["claro tv", "claro"],     id: "",              c1: "#da291c", c2: "#5e0a05" },

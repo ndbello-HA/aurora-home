@@ -35,9 +35,9 @@
     clearTimeout(toastT); toastT = setTimeout(function () { t.className = ""; }, 2600);
   }
 
-  /* ---------- Relógio ---------- */
-  var DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-  var MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+  /* ---------- Rel\u00f3gio ---------- */
+  var DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "S\u00e1b"];
+  var MESES = ["Janeiro", "Fevereiro", "Mar\u00e7o", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
   function tick() {
     var d = new Date();
@@ -48,14 +48,14 @@
 
   function netState() {
     var on = navigator.onLine !== false;
-    $("net").textContent = on ? "● Online" : "● Sem internet";
+    $("net").textContent = on ? "\u25cf Online" : "\u25cf Sem internet";
     $("net").className = "pill" + (on ? "" : " off");
   }
   window.addEventListener("online", netState); window.addEventListener("offline", netState); netState();
 
   /* ---------- Apps instalados ---------- */
-  var installed = []; // apps visíveis na tela Apps
-  var allApps = [];   // todos os apps da TV, usados para abrir pelos botões
+  var installed = []; // apps vis\u00edveis na tela Apps
+  var allApps = [];   // todos os apps da TV, usados para abrir pelos bot\u00f5es
   function findApp(entry) {
     if (!entry) return null;
     var keys = entry.match || [entry.name.toLowerCase()];
@@ -73,12 +73,12 @@
   }
   function launch(app, label) {
     label = label || (app && app.name) || "app";
-    if (app && IS_TV) toast("Abrindo " + (app.name || label) + "…");
-    if (!app) { toast(label + " não está instalado"); return; }
-    if (!IS_TV) { toast("Prévia: abriria " + label); return; }
+    if (app && IS_TV) toast("Abrindo " + (app.name || label) + "\u2026");
+    if (!app) { toast(label + " n\u00e3o est\u00e1 instalado"); return; }
+    if (!IS_TV) { toast("Pr\u00e9via: abriria " + label); return; }
     try {
-      tizen.application.launch(app.id, function () {}, function () { toast("Não consegui abrir " + label); });
-    } catch (e) { toast("Não consegui abrir " + label); }
+      tizen.application.launch(app.id, function () {}, function () { toast("N\u00e3o consegui abrir " + label); });
+    } catch (e) { toast("N\u00e3o consegui abrir " + label); }
   }
 
   function rgba(hex, a) {
@@ -119,7 +119,7 @@
       return /game/i.test(a.cats) || extra.some(function (g) { return n.indexOf(g) !== -1; });
     }) : [{ name: "Jogo exemplo", id: "", c1: "#7b5ed6", c2: "#1c1150" }];
     if (!list.length) {
-      box.innerHTML = '<div class="glass setbox" style="position:static">Nenhum jogo instalado ainda.<br>Instale jogos pela loja da Samsung e eles aparecem aqui. Se algum não aparecer, me diga o nome.</div>';
+      box.innerHTML = '<div class="glass setbox" style="position:static">Nenhum jogo instalado ainda.<br>Instale jogos pela loja da Samsung e eles aparecem aqui. Se algum n\u00e3o aparecer, me diga o nome.</div>';
       return;
     }
     list.forEach(function (app) {
@@ -148,7 +148,7 @@
     try {
       tizen.application.getAppsInfo(function (infos) {
         var SYS_ID = /^(org|com|net|kr|samsung|tizen|tv)\./i;
-        var SYS_NAME = /test|teste|factory|f[áa]brica|diagnos|calibr|service|servi[çc]o|daemon|panel|painel|debug|demo|aurora home|device care|cuidados|self|autodiag|e-manual|manual eletr|workspace/i;
+        var SYS_NAME = /test|teste|factory|f[\u00e1a]brica|diagnos|calibr|service|servi[\u00e7c]o|daemon|panel|painel|debug|demo|aurora home|device care|cuidados|self|autodiag|e-manual|manual eletr|workspace/i;
         allApps = infos.filter(function (a) { return a.name; })
           .map(function (a) { return { id: a.id, name: String(a.name).replace(/[\s\u00a0\u200b-\u200f\u2028\u2029\ufeff]+/g, " ").trim(), icon: a.iconPath || "", visible: a.show !== false && !!a.iconPath, cats: (a.categories || []).join(" ") }; })
           .sort(function (x, y) { return (y.visible ? 1 : 0) - (x.visible ? 1 : 0); });
@@ -173,15 +173,15 @@
       var st = (hs[l.entity] || {}).state;
       if (st === "on" || st === "off") known = true;
       if (st === "on") anyOn = true;
-      parts.push('<span class="' + (st === "on" ? "on" : "") + '">💡 ' + l.label + ": " + (st === "on" ? "acesa" : st === "off" ? "apagada" : "…") + "</span>");
+      parts.push('<span class="' + (st === "on" ? "on" : "") + '">\ud83d\udca1 ' + l.label + ": " + (st === "on" ? "acesa" : st === "off" ? "apagada" : "\u2026") + "</span>");
     });
     var ac = hs[CFG.cinemaClimate];
     if (ac) {
       var at = ac.attributes || {};
-      parts.push("<span>❄ Ar: " + (ac.state === "off" ? "desligado" : (at.temperature ? at.temperature + "°" : "ligado")) +
-        (at.current_temperature != null ? " · sala " + Math.round(at.current_temperature) + "°" : "") + "</span>");
+      parts.push("<span>\u2744 Ar: " + (ac.state === "off" ? "desligado" : (at.temperature ? at.temperature + "\u00b0" : "ligado")) +
+        (at.current_temperature != null ? " \u00b7 sala " + Math.round(at.current_temperature) + "\u00b0" : "") + "</span>");
     }
-    $("cine-status").innerHTML = HA_ON ? parts.join("") : (IS_TV ? "" : "<span>Prévia — conecte o Home Assistant</span>");
+    $("cine-status").innerHTML = HA_ON ? parts.join("") : (IS_TV ? "" : "<span>Pr\u00e9via \u2014 conecte o Home Assistant</span>");
     var dark = known && !anyOn;
     $("hero-title").textContent = dark ? "Cinema pronto" : "Hora do filme?";
     $("hero-sub").textContent = dark ? "Luzes da sala apagadas. Bom filme!" : "Apague as luzes da sala com um clique.";
@@ -189,7 +189,7 @@
   }
   function cinema(on) {
     var ent = on ? CFG.cinemaOn : CFG.cinemaOff;
-    if (!HA_ON) { toast(on ? "Prévia: apagaria as luzes da sala" : "Prévia: acenderia as luzes da sala"); return; }
+    if (!HA_ON) { toast(on ? "Pr\u00e9via: apagaria as luzes da sala" : "Pr\u00e9via: acenderia as luzes da sala"); return; }
     toast(on ? "Modo cinema" : "Acendendo luzes");
     send({ type: "call_service", domain: "script", service: "turn_on", target: { entity_id: ent } });
   }
@@ -199,10 +199,10 @@
 
   /* ---------- Clima (Open-Meteo) ---------- */
   var WMO = {
-    0: ["Céu limpo", "☀", "☾"], 1: ["Poucas nuvens", "☀", "☾"], 2: ["Parcialmente nublado", "☁", "☁"], 3: ["Nublado", "☁", "☁"],
-    45: ["Neblina", "≋", "≋"], 48: ["Neblina", "≋", "≋"], 51: ["Garoa", "☂", "☂"], 53: ["Garoa", "☂", "☂"], 55: ["Garoa forte", "☂", "☂"],
-    61: ["Chuva fraca", "☂", "☂"], 63: ["Chuva", "☂", "☂"], 65: ["Chuva forte", "☂", "☂"], 80: ["Pancadas", "☂", "☂"],
-    81: ["Pancadas", "☂", "☂"], 82: ["Temporal", "ϟ", "ϟ"], 95: ["Trovoadas", "ϟ", "ϟ"], 96: ["Trovoadas", "ϟ", "ϟ"], 99: ["Trovoadas", "ϟ", "ϟ"]
+    0: ["C\u00e9u limpo", "\u2600", "\u263e"], 1: ["Poucas nuvens", "\u2600", "\u263e"], 2: ["Parcialmente nublado", "\u2601", "\u2601"], 3: ["Nublado", "\u2601", "\u2601"],
+    45: ["Neblina", "\u224b", "\u224b"], 48: ["Neblina", "\u224b", "\u224b"], 51: ["Garoa", "\u2602", "\u2602"], 53: ["Garoa", "\u2602", "\u2602"], 55: ["Garoa forte", "\u2602", "\u2602"],
+    61: ["Chuva fraca", "\u2602", "\u2602"], 63: ["Chuva", "\u2602", "\u2602"], 65: ["Chuva forte", "\u2602", "\u2602"], 80: ["Pancadas", "\u2602", "\u2602"],
+    81: ["Pancadas", "\u2602", "\u2602"], 82: ["Temporal", "\u03df", "\u03df"], 95: ["Trovoadas", "\u03df", "\u03df"], 96: ["Trovoadas", "\u03df", "\u03df"], 99: ["Trovoadas", "\u03df", "\u03df"]
   };
   function weather() {
     $("w-city").textContent = CFG.city || "";
@@ -212,14 +212,14 @@
     x.open("GET", url); x.timeout = 10000;
     x.onload = function () {
       try {
-        var c = JSON.parse(x.responseText).current, w = WMO[c.weather_code] || ["—", "☁", "☁"];
-        $("w-temp").textContent = Math.round(c.temperature_2m) + "°";
+        var c = JSON.parse(x.responseText).current, w = WMO[c.weather_code] || ["\u2014", "\u2601", "\u2601"];
+        $("w-temp").textContent = Math.round(c.temperature_2m) + "\u00b0";
         $("w-desc").textContent = w[0]; $("w-icon").textContent = c.is_day ? w[1] : w[2];
       } catch (e) { $("w-desc").textContent = "Sem dados"; }
     };
     x.onerror = x.ontimeout = function () {
-      if (!IS_TV) { $("w-temp").textContent = "24°"; $("w-desc").textContent = "Exemplo (prévia)"; $("w-icon").textContent = "☀"; }
-      else $("w-desc").textContent = "Sem conexão";
+      if (!IS_TV) { $("w-temp").textContent = "24\u00b0"; $("w-desc").textContent = "Exemplo (pr\u00e9via)"; $("w-icon").textContent = "\u2600"; }
+      else $("w-desc").textContent = "Sem conex\u00e3o";
     };
     x.send();
   }
@@ -227,9 +227,9 @@
 
   /* ---------- Entradas (via Home Assistant / SmartThings) ---------- */
   $("inputs").onclick = function () {
-    if (!IS_TV) { toast("Prévia: abriria o menu de entradas da Samsung"); return; }
+    if (!IS_TV) { toast("Pr\u00e9via: abriria o menu de entradas da Samsung"); return; }
     if (!(ws && ws.readyState === 1)) { toast("Home Assistant desconectado"); return; }
-    toast("Abrindo entradas…");
+    toast("Abrindo entradas\u2026");
     send({ type: "call_service", domain: "script", service: "turn_on", target: { entity_id: CFG.haSourceScript || "script.aurora_abrir_entradas" } });
     setTimeout(function () { try { tizen.application.getCurrentApplication().hide(); } catch (e) {} }, 200);
   };
@@ -242,9 +242,9 @@
       b.className = "ha glass f" + (cur === src.source ? " on" : "");
       b.innerHTML = '<div class="k">' + (cur === src.source ? "Atual" : "Entrada") + '</div><div class="v">' + src.label + "</div>";
       b.onclick = function () {
-        if (!IS_TV) { toast("Prévia: trocaria para " + src.label); return; }
+        if (!IS_TV) { toast("Pr\u00e9via: trocaria para " + src.label); return; }
         if (!(ws && ws.readyState === 1)) { toast("Home Assistant desconectado"); return; }
-        toast("Trocando para " + src.label + "…");
+        toast("Trocando para " + src.label + "\u2026");
         send({ type: "call_service", domain: "media_player", service: "select_source", target: { entity_id: CFG.haTvEntity }, service_data: { source: src.source } });
         setTimeout(function () {
           try { tizen.application.getCurrentApplication().hide(); } catch (e) { toast("Aperte Voltar para ver a entrada"); }
@@ -291,16 +291,16 @@
       });
       return;
     }
-    setHaStatus("entrando no Home Assistant…");
+    setHaStatus("entrando no Home Assistant\u2026");
     http("POST", "/auth/login_flow", { client_id: HA_CLIENT, handler: ["trusted_networks", null], redirect_uri: HA_CLIENT + "?auth_callback=1", type: "authorize" }, false, function (st, j, raw) {
       if (st !== 200 || !j) {
         if (st === 0) {
           var origin = String(location.origin || location.protocol);
           try {
             var t = new WebSocket(HA_BASE.replace(/^http/, "ws") + "/api/websocket"), done = false;
-            t.onopen = function () { if (done) return; done = true; t.close(); cb(false, "bloqueio CORS (rede ok) · origem: " + origin); };
-            t.onerror = function () { if (done) return; done = true; cb(false, "sem rede até " + HA_BASE + " · origem: " + origin); };
-          } catch (e) { cb(false, "login 0 · origem: " + origin); }
+            t.onopen = function () { if (done) return; done = true; t.close(); cb(false, "bloqueio CORS (rede ok) \u00b7 origem: " + origin); };
+            t.onerror = function () { if (done) return; done = true; cb(false, "sem rede at\u00e9 " + HA_BASE + " \u00b7 origem: " + origin); };
+          } catch (e) { cb(false, "login 0 \u00b7 origem: " + origin); }
           return;
         }
         cb(false, "login " + st + " " + String(raw).slice(0, 80)); return;
@@ -313,7 +313,7 @@
       var opts = [], want = (CFG.haUser || "tv sala").toLowerCase(), uid = null;
       (j.data_schema || []).forEach(function (f) { if (f.name === "user" && f.options) opts = f.options; });
       opts.forEach(function (o) { var id = o[0] || o.value, nm = String(o[1] || o.label || "").toLowerCase(); if (!uid && nm.indexOf(want) !== -1) uid = id; });
-      if (!uid) { cb(false, "usuário '" + want + "' não liberado para este IP"); return; }
+      if (!uid) { cb(false, "usu\u00e1rio '" + want + "' n\u00e3o liberado para este IP"); return; }
       http("POST", "/auth/login_flow/" + j.flow_id, { client_id: HA_CLIENT, user: uid }, false, function (st2, j2, raw2) {
         if (st2 !== 200 || !j2) cb(false, "login2 " + st2 + " " + String(raw2).slice(0, 80)); else finish(j2);
       });
@@ -331,20 +331,20 @@
     var d = e.entity.split(".")[0], s = haStates[e.entity] || {};
     var st = s.state != null ? s.state : e.state;
     if (d === "scene" || d === "script" || d === "button") return { v: "Ativar", on: false };
-    if (st == null) return { v: "…", on: false };
+    if (st == null) return { v: "\u2026", on: false };
     if (d === "climate") {
       var t = (s.attributes && s.attributes.temperature) || e.temp;
-      return { v: st === "off" ? "Desligado" : (t ? t + "° · " : "") + "Ligado", on: st !== "off" && st != null };
+      return { v: st === "off" ? "Desligado" : (t ? t + "\u00b0 \u00b7 " : "") + "Ligado", on: st !== "off" && st != null };
     }
     if (st === "on") return { v: "Ligado", on: true };
     if (st === "off") return { v: "Desligado", on: false };
-    return { v: st == null ? "…" : String(st), on: false };
+    return { v: st == null ? "\u2026" : String(st), on: false };
   }
 
   function renderHA() {
     var list = HA_ON ? CFG.haEntities : (IS_TV ? [] : DEMO);
     $("casa-title").style.display = list.length ? "" : "none";
-    $("casa-demo").textContent = HA_ON ? haStatus : "demonstração — conecte seu Home Assistant";
+    $("casa-demo").textContent = HA_ON ? haStatus : "demonstra\u00e7\u00e3o \u2014 conecte seu Home Assistant";
     [$("casa-row"), $("casa-grid")].forEach(function (box) {
       box.innerHTML = "";
       list.forEach(function (e) {
@@ -357,7 +357,7 @@
       });
     });
     if (!list.length && IS_TV) {
-      $("casa-grid").innerHTML = '<div class="glass setbox" style="position:static">Home Assistant não configurado. Preencha haUrl, haToken e haEntities em js/config.js e reinstale.</div>';
+      $("casa-grid").innerHTML = '<div class="glass setbox" style="position:static">Home Assistant n\u00e3o configurado. Preencha haUrl, haToken e haEntities em js/config.js e reinstale.</div>';
     }
     refocus();
   }
@@ -377,18 +377,18 @@
 
   function send(o) { if (ws && ws.readyState === 1) { o.id = msgId++; ws.send(JSON.stringify(o)); } else toast("Home Assistant desconectado"); }
 
-  /* Publica no HA (notificação "Aurora Home - apps da TV") o nome e o ID Tizen de cada app,
-     para os scripts do HA abrirem os apps. Uma vez por sessão, quando apps e HA estão prontos. */
+  /* Publica no HA (notifica\u00e7\u00e3o "Aurora Home - apps da TV") o nome e o ID Tizen de cada app,
+     para os scripts do HA abrirem os apps. Uma vez por sess\u00e3o, quando apps e HA est\u00e3o prontos. */
   var appsLoaded = false, appsReported = false;
-  var reportStatus = "ainda não tentou";
+  var reportStatus = "ainda n\u00e3o tentou";
   function reportApps() {
     if (appsReported) return;
-    if (!IS_TV) { reportStatus = "não é TV (prévia)"; return; }
+    if (!IS_TV) { reportStatus = "n\u00e3o \u00e9 TV (pr\u00e9via)"; return; }
     if (!appsLoaded) { reportStatus = "esperando a lista de apps da TV"; return; }
     if (!(ws && ws.readyState === 1 && ws.__ok)) { reportStatus = "esperando conectar ao HA"; return; }
-    appsReported = true; reportStatus = "enviando…";
+    appsReported = true; reportStatus = "enviando\u2026";
     var list = allApps.slice().sort(function (x, y) { return x.name.localeCompare(y.name); });
-    var msg = list.map(function (a) { return "- " + a.name + " — `" + a.id + "`"; }).join("\n");
+    var msg = list.map(function (a) { return "- " + a.name + " \u2014 `" + a.id + "`"; }).join("\n");
     reportId = msgId; reportCount = list.length;
     send({ type: "call_service", domain: "script", service: "aurora_registrar_apps",
       service_data: { lista: msg, total: list.length } });
@@ -396,15 +396,15 @@
   var reportId = -1, reportCount = 0;
 
   /* Comandos vindos do HA pelo input_text.aurora_comando, no formato "abrir:<ID Tizen>:<carimbo>".
-     O Aurora abre o app com tizen.application.launch (funciona também com o Aurora em segundo plano). */
+     O Aurora abre o app com tizen.application.launch (funciona tamb\u00e9m com o Aurora em segundo plano). */
   function runHaCommand(v) {
     var m = /^abrir:([^:]+)/.exec(String(v || ""));
     if (!m || !IS_TV) return;
     var id = m[1], app = null;
     for (var i = 0; i < allApps.length; i++) if (allApps[i].id === id) app = allApps[i];
-    try { tizen.application.launch(id, function () {}, function (e) { toast("Não consegui abrir " + id + ": " + (e && e.message)); }); }
-    catch (e) { toast("Não consegui abrir " + id); }
-    if (app) toast("Abrindo " + app.name + "…");
+    try { tizen.application.launch(id, function () {}, function (e) { toast("N\u00e3o consegui abrir " + id + ": " + (e && e.message)); }); }
+    catch (e) { toast("N\u00e3o consegui abrir " + id); }
+    if (app) toast("Abrindo " + app.name + "\u2026");
   }
 
   var haRetry = 5000;
@@ -429,7 +429,7 @@
           send({ type: "get_states" });
           send({ type: "subscribe_events", event_type: "state_changed" });
           try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; toast("Erro ao listar apps: " + e.message); }
-        } else if (d.type === "auth_invalid") { haAccess = ""; if (CFG.haToken) setHaStatus("erro: token inválido"); ws.close(); }
+        } else if (d.type === "auth_invalid") { haAccess = ""; if (CFG.haToken) setHaStatus("erro: token inv\u00e1lido"); ws.close(); }
         else if (d.type === "result" && Array.isArray(d.result)) {
           d.result.forEach(function (s) { haStates[s.entity_id] = s; }); renderHA(); renderCinema();
         } else if (d.type === "result" && d.success === false && d.error) {
@@ -442,11 +442,11 @@
           if (ns.entity_id === CFG.cinemaClimate || (CFG.cinemaLights || []).some(function (l) { return l.entity === ns.entity_id; })) { haStates[ns.entity_id] = ns; renderCinema(); }
         }
       };
-      ws.onclose = function () { if (!(ws && ws.__ok)) setHaStatus("erro: sem conexão com " + HA_BASE); setTimeout(haConnect, haRetry); };
+      ws.onclose = function () { if (!(ws && ws.__ok)) setHaStatus("erro: sem conex\u00e3o com " + HA_BASE); setTimeout(haConnect, haRetry); };
     });
   }
 
-  /* ---------- Páginas ---------- */
+  /* ---------- P\u00e1ginas ---------- */
   var page = "home";
   function go(p) {
     page = p;
@@ -461,13 +461,13 @@
   function renderSettings() {
     try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; }
     $("set-info").innerHTML =
-      "<b>Versão:</b> 1.3.12<br>" +
+      "<b>Vers\u00e3o:</b> 1.3.13<br>" +
       "<b>Lista de apps no HA:</b> " + reportStatus + "<br>" +
-      "<b>Apps encontrados na TV:</b> " + (IS_TV ? installed.length : "prévia no navegador") + "<br>" +
+      "<b>Apps encontrados na TV:</b> " + (IS_TV ? installed.length : "pr\u00e9via no navegador") + "<br>" +
       "<b>Clima:</b> " + (CFG.city || "-") + " (Open-Meteo)<br>" +
-      "<b>Home Assistant:</b> " + (HA_ON ? (ws && ws.readyState === 1 ? "conectado (" + HA_BASE + ")" : (haStatus || "conectando…")) : "não configurado") + "<br>" +
+      "<b>Home Assistant:</b> " + (HA_ON ? (ws && ws.readyState === 1 ? "conectado (" + HA_BASE + ")" : (haStatus || "conectando\u2026")) : "n\u00e3o configurado") + "<br>" +
       "<b>Apps de jogos na TV:</b> " + (allApps.filter(function (a) { return /gam|jogo|game/i.test(a.name + " " + a.id); })
-        .map(function (a) { return a.name + " <small>(" + a.id + (a.visible ? "" : ", oculto") + ")</small>"; }).join(" · ") || "nenhum") + "<br>" +
+        .map(function (a) { return a.name + " <small>(" + a.id + (a.visible ? "" : ", oculto") + ")</small>"; }).join(" \u00b7 ") || "nenhum") + "<br>" +
       "<b>Para mudar:</b> edite js/config.js e reinstale pelo TizenBrew Installer.";
   }
   var navBtns = document.querySelectorAll(".nav");
@@ -479,7 +479,7 @@
     };
   })(navBtns[n]);
 
-  /* ---------- Navegação espacial pelo controle ---------- */
+  /* ---------- Navega\u00e7\u00e3o espacial pelo controle ---------- */
   var current = null;
   function visible(el) { return el.offsetParent !== null; }
   function focusables() {
@@ -533,12 +533,12 @@
       else setFocus(navBtns[0]);
     }
   });
-  // Mouse (prévia no navegador)
+  // Mouse (pr\u00e9via no navegador)
   document.addEventListener("mouseover", function (e) {
     var el = e.target.closest && e.target.closest(".f"); if (el) setFocus(el);
   });
 
-  /* ---------- Início ---------- */
+  /* ---------- In\u00edcio ---------- */
   loadApps(function () {
     appsLoaded = true;
     renderAppsRow(); renderAllApps(); renderGames(); renderHA(); haConnect();
