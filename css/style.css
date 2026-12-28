@@ -118,3 +118,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #cine-btns { display: flex; gap: 22px; }
 #cine-btns .cta { margin-top: 26px; }
 #hero.dark::before { background: linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.25)); }
+
+/* Planta 3D (tela cheia) */
+#planta { position: absolute; inset: 0; display: none; background: #141213; }
+#planta.show { display: block; }
+#stage.planta > *:not(#planta):not(#toast) { display: none; }
+#planta-cena { position: absolute; left: 0; top: 0; width: 1920px; height: 940px; overflow: hidden; }
+#planta-msg { position: absolute; left: 200px; right: 200px; top: 420px; text-align: center; font-size: 34px; }
+#planta-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; padding: 0 50px; display: flex; align-items: center; gap: 16px; background: #0d0c0e; border-top: 1px solid rgba(255,255,255,.14); }
+.pl-txt { flex: 1; min-width: 0; }
+#planta-nome { font-size: 34px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#planta-estado { font-size: 25px; opacity: .75; margin-top: 4px; }
+#planta-estado.on { color: #f5c46a; opacity: 1; }
+#planta-barra button { flex: none; font-size: 25px; padding: 16px 26px; border-radius: 40px; background: rgba(255,255,255,.10); border: 1.5px solid rgba(255,255,255,.22); }
+#planta-barra button.focus { background: #f1ece3; color: #1b1718; }

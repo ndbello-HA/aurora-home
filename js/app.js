@@ -328,6 +328,7 @@
   ];
 
   function haLabel(e) {
+    if (e.page) return { v: "Abrir", on: false };
     var d = e.entity.split(".")[0], s = haStates[e.entity] || {};
     var st = s.state != null ? s.state : e.state;
     if (d === "scene" || d === "script" || d === "button") return { v: "Ativar", on: false };
@@ -351,8 +352,8 @@
         var l = haLabel(e), b = document.createElement("button");
         b.className = "ha glass f" + (l.on ? " on" : "");
         b.innerHTML = '<div class="k">' + e.label + '</div><div class="v">' + l.v + "</div>";
-        b.onclick = function () { haToggle(e); };
-        b.setAttribute("data-entity", e.entity);
+        b.onclick = function () { if (e.page === "planta") openPlanta(); else haToggle(e); };
+        b.setAttribute("data-entity", e.entity || e.page);
         box.appendChild(b);
       });
     });
@@ -373,6 +374,35 @@
       d === "climate" ? ["climate", (haStates[e.entity] || {}).state === "off" ? "turn_on" : "turn_off"] : ["homeassistant", "toggle"];
     send({ type: "call_service", domain: svc[0], service: svc[1], target: { entity_id: e.entity } });
     if (d === "button" || d === "scene" || d === "script") toast(e.label);
+  }
+
+  /* Pergunta ao HA e devolve a resposta (Promise). */
+  var asked = {};
+  function ask(o) {
+    return new Promise(function (ok, fail) {
+      if (!(ws && ws.readyState === 1 && ws.__ok)) { fail(new Error("Home Assistant desconectado")); return; }
+      var id = msgId, t = setTimeout(function () { delete asked[id]; fail(new Error("o Home Assistant demorou a responder")); }, 20000);
+      asked[id] = function (d) { clearTimeout(t); if (d.success) ok(d.result); else fail(new Error((d.error && d.error.message) || "recusado")); };
+      send(o);
+    });
+  }
+
+  /* ---------- Planta 3D ---------- */
+  var plantaOpen = false;
+  function openPlanta() {
+    if (!HA_ON) { toast("Pr\u00e9via: abriria a planta 3D"); return; }
+    if (!(ws && ws.readyState === 1 && ws.__ok)) { toast("Home Assistant desconectado"); return; }
+    plantaOpen = true; stage.className = "planta";
+    window.AuroraPlanta.show({
+      ask: ask, toast: toast, back: closePlanta, base: HA_BASE,
+      states: function () { return haStates; },
+      dashboard: CFG.plantaDashboard || "planta-3d-interativa", quality: CFG.plantaResolucao
+    });
+  }
+  function closePlanta() {
+    window.AuroraPlanta.hide();
+    plantaOpen = false; stage.className = "";
+    refocus();
   }
 
   function send(o) { if (ws && ws.readyState === 1) { o.id = msgId++; ws.send(JSON.stringify(o)); } else toast("Home Assistant desconectado"); }
@@ -416,6 +446,7 @@
       try { ws = new WebSocket(url); } catch (e) { setHaStatus("erro: websocket"); return; }
       ws.onmessage = function (m) {
         var d = JSON.parse(m.data);
+        if (d.type === "result" && asked[d.id]) { var answer = asked[d.id]; delete asked[d.id]; answer(d); return; }
         if (d.type === "result" && d.id === reportId) {
           reportId = -1;
           reportStatus = d.success ? "enviada (" + reportCount + " apps)" : "falhou: " + (d.error && d.error.message);
@@ -431,11 +462,13 @@
           try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; toast("Erro ao listar apps: " + e.message); }
         } else if (d.type === "auth_invalid") { haAccess = ""; if (CFG.haToken) setHaStatus("erro: token inv\u00e1lido"); ws.close(); }
         else if (d.type === "result" && Array.isArray(d.result)) {
-          d.result.forEach(function (s) { haStates[s.entity_id] = s; }); renderHA(); renderCinema();
+          d.result.forEach(function (s) { haStates[s.entity_id] = s; }); renderHA(); renderCinema(); window.AuroraPlanta.changed();
         } else if (d.type === "result" && d.success === false && d.error) {
           toast("Home Assistant: " + d.error.message);
         } else if (d.type === "event" && d.event && d.event.data && d.event.data.new_state) {
           var ns = d.event.data.new_state;
+          haStates[ns.entity_id] = ns;
+          if (plantaOpen) window.AuroraPlanta.changed(ns.entity_id);
           if (ns.entity_id === (CFG.haCmdEntity || "input_text.aurora_comando")) { runHaCommand(ns.state); return; }
           if (ns.entity_id === CFG.haTvEntity) { haStates[ns.entity_id] = ns; if (page === "entradas") renderSources(); }
           if (CFG.haEntities.some(function (e) { return e.entity === ns.entity_id; })) { haStates[ns.entity_id] = ns; renderHA(); }
@@ -461,7 +494,7 @@
   function renderSettings() {
     try { reportApps(); } catch (e) { reportStatus = "erro: " + e.message; }
     $("set-info").innerHTML =
-      "<b>Vers\u00e3o:</b> 1.3.13<br>" +
+      "<b>Vers\u00e3o:</b> 1.4.0<br>" +
       "<b>Lista de apps no HA:</b> " + reportStatus + "<br>" +
       "<b>Apps encontrados na TV:</b> " + (IS_TV ? installed.length : "pr\u00e9via no navegador") + "<br>" +
       "<b>Clima:</b> " + (CFG.city || "-") + " (Open-Meteo)<br>" +
@@ -486,7 +519,7 @@
     return Array.prototype.filter.call(document.querySelectorAll(".f"), visible);
   }
   function setFocus(el) {
-    if (!el) return;
+    if (!el || plantaOpen) return;
     if (current) current.classList.remove("focus");
     current = el; el.classList.add("focus");
     keepInView(el);
@@ -525,6 +558,11 @@
 
   var KEYS = { 37: "L", 38: "U", 39: "R", 40: "D" };
   document.addEventListener("keydown", function (e) {
+    if (plantaOpen) {
+      if (e.keyCode === 10009 || e.keyCode === 8 || e.keyCode === 27) { e.preventDefault(); closePlanta(); }
+      else if (KEYS[e.keyCode] || e.keyCode === 13) { e.preventDefault(); window.AuroraPlanta.key(e.keyCode); }
+      return;
+    }
     if (KEYS[e.keyCode]) { e.preventDefault(); move(KEYS[e.keyCode]); }
     else if (e.keyCode === 13) { e.preventDefault(); if (current) current.click(); }
     else if (e.keyCode === 10009 || e.keyCode === 8 || e.keyCode === 27) {

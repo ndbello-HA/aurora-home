@@ -35,8 +35,14 @@ window.AURORA_CONFIG = {
     { label: "HDMI 4", source: "hdmi_4" }
   ],
 
+  // Planta 3D: dashboard do Home Assistant de onde ela \u00e9 lida, e resolu\u00e7\u00e3o do 3D
+  // (1 = m\u00e1xima; diminua, ex.: 0.6, se a TV engasgar ao girar).
+  plantaDashboard: "planta-3d-interativa",
+  plantaResolucao: 0.8,
+
   // Cart\u00f5es da linha "Casa".
   haEntities: [
+    { page: "planta", label: "Planta 3D" },
     { entity: "light.sala_de_tv_sala_de_jantar_switch_2", label: "Luz da sala de jantar" },
     { entity: "light.ekaza_mini_modulo_embutido_zigbee_2ch_3_switch_1", label: "Luz da sala de TV" },
     { entity: "climate.ar_condicionado_sala", label: "Ar da sala" },
